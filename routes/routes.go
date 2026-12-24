@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/antonybholmes/go-dna"
-	"github.com/antonybholmes/go-dna/dnadb"
+	"github.com/antonybholmes/go-dna/db"
 	basemath "github.com/antonybholmes/go-sys/math"
 	"github.com/antonybholmes/go-web"
 	"github.com/gin-gonic/gin"
@@ -163,7 +163,7 @@ func ParseDNAQuery(c *gin.Context) (*DNAQuery, error) {
 }
 
 func GenomesRoute(c *gin.Context) {
-	web.MakeDataResp(c, "", dnadb.Instance().List())
+	web.MakeDataResp(c, "", db.List())
 }
 
 func DNARoute(c *gin.Context) {
@@ -194,7 +194,7 @@ func DNARoute(c *gin.Context) {
 		return
 	}
 
-	dnadb, err := dnadb.Instance().DB(assembly)
+	dnadb, err := db.DB(assembly)
 
 	if err != nil {
 		c.Error(err)

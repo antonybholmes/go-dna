@@ -4,10 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
-
-	"github.com/antonybholmes/go-sys/log"
 )
 
 // var DNA_4BIT_DECODE_MAP = map[byte]byte{
@@ -26,11 +23,6 @@ import (
 type (
 	AssemblyDB struct {
 		Dir string
-	}
-
-	DnaDB struct {
-		CacheMap map[string]*AssemblyDB
-		Dir      string
 	}
 )
 
@@ -231,70 +223,6 @@ func changeCase(dna []byte, format string, repeatMask string) {
 		}
 	}
 
-}
-
-func NewDnaDB(dir string) *DnaDB {
-	cacheMap := make(map[string]*AssemblyDB)
-
-	files, err := os.ReadDir(dir)
-
-	log.Debug().Msgf("---- dna ----")
-
-	if err != nil {
-		log.Fatal().Msgf("dna error opening %s", dir)
-	}
-
-	for _, file := range files {
-		fileInfo, err := os.Stat(filepath.Join(dir, file.Name()))
-		if err != nil {
-			log.Debug().Msgf("%s", err)
-			continue
-		}
-
-		if fileInfo.IsDir() {
-			db := NewAssemblyDB(filepath.Join(dir, file.Name()))
-			cacheMap[file.Name()] = db
-		}
-	}
-
-	return &DnaDB{Dir: dir, CacheMap: cacheMap}
-}
-
-func (ddb *DnaDB) List() []string {
-
-	ids := make([]string, 0, len(ddb.CacheMap))
-
-	for id := range ddb.CacheMap {
-		ids = append(ids, id)
-	}
-
-	sort.Strings(ids)
-
-	return ids
-}
-
-func (ddb *DnaDB) DB(assembly string) (*AssemblyDB, error) {
-
-	//log.Debug().Msgf("key %s", key)
-
-	_, ok := ddb.CacheMap[assembly]
-
-	if !ok {
-
-		dir := filepath.Join(ddb.Dir, assembly)
-
-		_, err := os.Stat(dir)
-
-		if err != nil {
-			return nil, fmt.Errorf("%s is not a valid assembly", assembly)
-		}
-
-		db := NewAssemblyDB(dir)
-
-		ddb.CacheMap[assembly] = db
-	}
-
-	return ddb.CacheMap[assembly], nil
 }
 
 func NewAssemblyDB(dir string) *AssemblyDB {
